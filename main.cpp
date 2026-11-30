@@ -1,4 +1,4 @@
-// main.cpp
+
 #include "GameScreen.h"
 #include "ManualModeScreen.h"
 #include "IntelligentModeScreen.h"
@@ -9,11 +9,11 @@
 #include <iostream>
 
 int main() {
-    sf::RenderWindow window(sf::VideoMode(800, 600), "8-Puzzle - Estructuras de Datos II");
+    sf::RenderWindow window(sf::VideoMode({800u, 600u}), "8-Puzzle - Estructuras de Datos II");
     window.setFramerateLimit(60);
 
     sf::Font font;
-    if (!font.loadFromFile("assets/arial.ttf")) {
+    if (!font.openFromFile("assets/arial.ttf")) {
         std::cerr << "Advertencia: no se pudo cargar assets/arial.ttf. Coloca una fuente en assets/.\n";
     }
 
@@ -33,13 +33,12 @@ int main() {
         const float dt = clock.restart().asSeconds();
         ScreenId nextScreen = currentScreen;
 
-        sf::Event event{};
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed) {
+        while (const std::optional<sf::Event> event = window.pollEvent()) {
+            if (event->is<sf::Event::Closed>()) {
                 window.close();
             }
             if (screen) {
-                screen->handleEvent(event, window, nextScreen);
+                screen->handleEvent(*event, window, nextScreen);
             }
         }
 

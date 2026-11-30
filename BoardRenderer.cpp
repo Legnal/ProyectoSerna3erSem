@@ -30,7 +30,7 @@ void BoardRenderer::draw(sf::RenderWindow& window,
     const float panelSize = 3.0f * tileSize_ + 4.0f * gap_;
 
     sf::RectangleShape frame({panelSize, panelSize});
-    frame.setPosition(originX_ - gap_, originY_ - gap_);
+    frame.setPosition({originX_ - gap_, originY_ - gap_});
     frame.setFillColor(sf::Color(30, 35, 48));
     frame.setOutlineThickness(2.0f);
     frame.setOutlineColor(sf::Color(70, 82, 110));
@@ -43,7 +43,7 @@ void BoardRenderer::draw(sf::RenderWindow& window,
             const float top = originY_ + r * (tileSize_ + gap_);
 
             sf::RectangleShape cell({tileSize_, tileSize_});
-            cell.setPosition(left, top);
+            cell.setPosition({left, top});
 
             if (value == 0) {
                 cell.setFillColor(sf::Color(20, 24, 34));
@@ -59,15 +59,15 @@ void BoardRenderer::draw(sf::RenderWindow& window,
             cell.setOutlineColor(highlightMovable && movable ? sf::Color(140, 210, 255) : sf::Color(90, 105, 140));
             window.draw(cell);
 
-            sf::Text label;
-            label.setFont(font);
-            label.setString(std::to_string(value));
-            label.setCharacterSize(static_cast<unsigned int>(tileSize_ * 0.42f));
+            sf::Text label(font, std::to_string(value), static_cast<unsigned int>(tileSize_ * 0.42f));
             label.setFillColor(sf::Color::White);
 
             const sf::FloatRect bounds = label.getLocalBounds();
-            label.setOrigin(bounds.left + bounds.width / 2.0f, bounds.top + bounds.height / 2.0f);
-            label.setPosition(left + tileSize_ / 2.0f, top + tileSize_ / 2.0f);
+            label.setOrigin({
+                bounds.position.x + bounds.size.x / 2.0f,
+                bounds.position.y + bounds.size.y / 2.0f
+            });
+            label.setPosition({left + tileSize_ / 2.0f, top + tileSize_ / 2.0f});
             window.draw(label);
         }
     }

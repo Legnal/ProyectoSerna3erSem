@@ -19,9 +19,9 @@ ManualModeScreen::ManualModeScreen(const sf::Font& font,
       solved_(false),
       scoreSaved_(false),
       statusMessage_("Haz clic en una pieza adyacente al espacio vacio."),
-      randomBtnBounds_(470.0f, 130.0f, 260.0f, 48.0f),
-      hintBtnBounds_(470.0f, 195.0f, 260.0f, 48.0f),
-      backBtnBounds_(470.0f, 260.0f, 260.0f, 48.0f) {
+      randomBtnBounds_({470.0f, 130.0f}, {260.0f, 48.0f}),
+      hintBtnBounds_({470.0f, 195.0f}, {260.0f, 48.0f}),
+      backBtnBounds_({470.0f, 260.0f}, {260.0f, 48.0f}) {
     startNewRandomGame();
 }
 
@@ -45,12 +45,12 @@ void ManualModeScreen::startNewRandomGame() {
 }
 
 void ManualModeScreen::handleEvent(const sf::Event& event, const sf::RenderWindow& window, ScreenId& nextScreen) {
-    if (event.type != sf::Event::MouseButtonPressed || event.mouseButton.button != sf::Mouse::Left) {
+    const auto* mousePress = event.getIf<sf::Event::MouseButtonPressed>();
+    if (!mousePress || mousePress->button != sf::Mouse::Button::Left) {
         return;
     }
 
-    const sf::Vector2f mousePos = window.mapPixelToCoords(
-        sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
+    const sf::Vector2f mousePos = window.mapPixelToCoords(mousePress->position);
 
     if (backBtnBounds_.contains(mousePos)) {
         nextScreen = ScreenId::MainMenu;
@@ -94,22 +94,20 @@ void ManualModeScreen::handleEvent(const sf::Event& event, const sf::RenderWindo
     }
 }
 
-/*void ManualModeScreen::update(float, ScreenId&){
-    
-}*/
+void ManualModeScreen::update(float, ScreenId&) {}
 
 void ManualModeScreen::render(sf::RenderWindow& window) {
     renderer_.draw(window, board_, font_, true);
 
     auto drawButton = [&](const sf::FloatRect& bounds, const std::string& label, sf::Color fill) {
-        sf::RectangleShape btn({bounds.width, bounds.height});
-        btn.setPosition(bounds.left, bounds.top);
+        sf::RectangleShape btn(bounds.size);
+        btn.setPosition(bounds.position);
         btn.setFillColor(fill);
         window.draw(btn);
 
-        sf::Text txt(label, font_, 18);
+        sf::Text txt(font_, label, 18);
         txt.setFillColor(sf::Color::White);
-        txt.setPosition(bounds.left + 14.0f, bounds.top + 12.0f);
+        txt.setPosition({bounds.position.x + 14.0f, bounds.position.y + 12.0f});
         window.draw(txt);
     };
 
@@ -118,12 +116,13 @@ void ManualModeScreen::render(sf::RenderWindow& window) {
     drawButton(backBtnBounds_, "Volver al menu", sf::Color(120, 55, 65));
 
     sf::Text info(
+        font_,
         "Jugador: " + alias_ +
         "\nMovimientos: " + std::to_string(moves_) +
         "\nPuntaje obtenido: " + std::to_string(score_) +
         "\nEstado: " + statusMessage_,
-        font_, 18);
+        18);
     info.setFillColor(sf::Color(225, 232, 245));
-    info.setPosition(80.0f, 485.0f);
+    info.setPosition({80.0f, 485.0f});
     window.draw(info);
 }

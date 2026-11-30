@@ -1,4 +1,4 @@
-// IntelligentModeScreen.cpp
+
 #include "IntelligentModeScreen.h"
 #include <array>
 
@@ -18,11 +18,11 @@ IntelligentModeScreen::IntelligentModeScreen(const sf::Font& font,
       stepTimer_(0.0f),
       stepInterval_(0.65f),
       statusMessage_("Listo para calcular ruta con A*."),
-      solveBtnBounds_(470.0f, 120.0f, 270.0f, 45.0f),
-      nextStepBtnBounds_(470.0f, 175.0f, 270.0f, 45.0f),
-      toggleAutoBtnBounds_(470.0f, 230.0f, 270.0f, 45.0f),
-      sampleConfigBtnBounds_(470.0f, 285.0f, 270.0f, 45.0f),
-      backBtnBounds_(470.0f, 340.0f, 270.0f, 45.0f) {
+      solveBtnBounds_({470.0f, 120.0f}, {270.0f, 45.0f}),
+      nextStepBtnBounds_({470.0f, 175.0f}, {270.0f, 45.0f}),
+      toggleAutoBtnBounds_({470.0f, 230.0f}, {270.0f, 45.0f}),
+      sampleConfigBtnBounds_({470.0f, 285.0f}, {270.0f, 45.0f}),
+      backBtnBounds_({470.0f, 340.0f}, {270.0f, 45.0f}) {
     setStartAndGoal(startGrid, goalGrid);
 }
 
@@ -86,12 +86,12 @@ void IntelligentModeScreen::computeSolution() {
 }
 
 void IntelligentModeScreen::handleEvent(const sf::Event& event, const sf::RenderWindow& window, ScreenId& nextScreen) {
-    if (event.type != sf::Event::MouseButtonPressed || event.mouseButton.button != sf::Mouse::Left) {
+    const auto* mousePress = event.getIf<sf::Event::MouseButtonPressed>();
+    if (!mousePress || mousePress->button != sf::Mouse::Button::Left) {
         return;
     }
 
-    const sf::Vector2f mousePos = window.mapPixelToCoords(
-        sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
+    const sf::Vector2f mousePos = window.mapPixelToCoords(mousePress->position);
 
     if (backBtnBounds_.contains(mousePos)) {
         nextScreen = ScreenId::MainMenu;
@@ -136,14 +136,14 @@ void IntelligentModeScreen::render(sf::RenderWindow& window) {
     renderer_.draw(window, currentBoard_, font_, false);
 
     auto drawBtn = [&](const sf::FloatRect& b, const std::string& label, sf::Color col) {
-        sf::RectangleShape rect({b.width, b.height});
-        rect.setPosition(b.left, b.top);
+        sf::RectangleShape rect(b.size);
+        rect.setPosition(b.position);
         rect.setFillColor(col);
         window.draw(rect);
 
-        sf::Text txt(label, font_, 17);
+        sf::Text txt(font_, label, 17);
         txt.setFillColor(sf::Color::White);
-        txt.setPosition(b.left + 12.0f, b.top + 11.0f);
+        txt.setPosition({b.position.x + 12.0f, b.position.y + 11.0f});
         window.draw(txt);
     };
 
@@ -158,10 +158,11 @@ void IntelligentModeScreen::render(sf::RenderWindow& window) {
         : (std::to_string(currentStep_) + " / " + std::to_string(solutionPath_.size() - 1));
 
     sf::Text info(
+        font_,
         "Paso actual: " + stepText +
         "\nEstado: " + statusMessage_,
-        font_, 18);
+        18);
     info.setFillColor(sf::Color(225, 232, 245));
-    info.setPosition(80.0f, 485.0f);
+    info.setPosition({80.0f, 485.0f});
     window.draw(info);
 }

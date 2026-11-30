@@ -4,13 +4,14 @@
 
 #include <SFML/Audio.hpp>
 #include <string>
+#include <optional>
 
 class SoundManager {
 private:
     sf::SoundBuffer moveBuffer_;
     sf::SoundBuffer winBuffer_;
-    sf::Sound moveSound_;
-    sf::Sound winSound_;
+    std::optional<sf::Sound> moveSound_;
+    std::optional<sf::Sound> winSound_;
     bool enabled_;
     bool moveLoaded_;
     bool winLoaded_;
