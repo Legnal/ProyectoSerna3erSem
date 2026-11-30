@@ -13,8 +13,23 @@ int main() {
     window.setFramerateLimit(60);
 
     sf::Font font;
-    if (!font.openFromFile("assets/arial.ttf")) {
-        std::cerr << "Advertencia: no se pudo cargar assets/arial.ttf. Coloca una fuente en assets/.\n";
+    // Rutas candidatas: primero la del proyecto, luego la fuente del sistema Windows
+    const std::vector<std::string> fontPaths = {
+        "assets/arial.ttf",
+        "C:/Windows/Fonts/arial.ttf"
+    };
+
+    bool fontLoaded = false;
+    for (const std::string& path : fontPaths) {
+        if (font.openFromFile(path)) {
+            fontLoaded = true;
+            break;
+        }
+    }
+
+    if (!fontLoaded) {
+        std::cerr << "Error: no se pudo cargar ninguna fuente. Coloca arial.ttf en assets/.\n";
+        return 1; // Evita ejecutar el juego con una fuente inválida
     }
 
     ScoreManager scoreManager("scores.txt");
