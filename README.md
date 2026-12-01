@@ -8,8 +8,7 @@ Juego 8-puzzle en C++ con SFML 3 y busqueda A* (heuristica Distancia Manhattan).
 
 ## Compilar (ejemplo)
 ```
-g++ -std=c++17 *.cpp -o puzzle.exe -I<ruta_SFML>/include -L<ruta_SFML>/lib ^
-    -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system
+g++ -std=c++17 main.cpp Board.cpp BoardRenderer.cpp AStarSolver.cpp ScoreManager.cpp SoundManager.cpp ManualModeScreen.cpp IntelligentModeScreen.cpp MainMenuScreen.cpp ScoresScreen.cpp -o puzzle.exe -I C:\SFML-3.1.0\include -L C:\SFML-3.1.0\lib -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system
 ```
 
 ## Ejecutar
