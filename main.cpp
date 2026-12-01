@@ -7,6 +7,8 @@
 #include <SFML/Graphics.hpp>
 #include <memory>
 #include <iostream>
+#include <vector>
+#include <string>
 
 int main() {
     sf::RenderWindow window(sf::VideoMode({800u, 600u}), "8-Puzzle - Estructuras de Datos II");
