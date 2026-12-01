@@ -1,5 +1,6 @@
 
 #include "SoundManager.h"
+#include <iostream>
 
 SoundManager::SoundManager()
     : enabled_(true), moveLoaded_(false), winLoaded_(false) {}
@@ -8,11 +9,15 @@ void SoundManager::loadEffects(const std::string& moveWavPath, const std::string
     moveLoaded_ = moveBuffer_.loadFromFile(moveWavPath);
     if (moveLoaded_) {
         moveSound_.emplace(moveBuffer_);
+    } else {
+        std::cerr << "Aviso: no se pudo cargar el sonido: " << moveWavPath << "\n";
     }
 
     winLoaded_ = winBuffer_.loadFromFile(winWavPath);
     if (winLoaded_) {
         winSound_.emplace(winBuffer_);
+    } else {
+        std::cerr << "Aviso: no se pudo cargar el sonido: " << winWavPath << "\n";
     }
 }
 

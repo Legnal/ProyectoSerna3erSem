@@ -1,11 +1,12 @@
-
 #include "ManualModeScreen.h"
+#include "UiHelpers.h"
 #include <algorithm>
 
 ManualModeScreen::ManualModeScreen(const sf::Font& font,
                                  GameLevel level,
                                  ScoreManager& scoreManager,
-                                 const std::string& alias)
+                                 const std::string& alias,
+                                 SoundManager& sound)
     : font_(font),
       level_(level),
       rules_(getLevelRules(level)),
@@ -13,6 +14,7 @@ ManualModeScreen::ManualModeScreen(const sf::Font& font,
       goal_({{{{1, 2, 3}}, {{4, 5, 6}}, {{7, 8, 0}}}}),
       renderer_(80.0f, 120.0f, 110.0f, 10.0f),
       scoreManager_(scoreManager),
+      sound_(sound),
       alias_(alias.empty() ? "Jugador1" : alias),
       moves_(0),
       score_(0),
@@ -68,6 +70,7 @@ void ManualModeScreen::handleEvent(const sf::Event& event, const sf::RenderWindo
         if (suggestion.first) {
             board_ = Board(suggestion.second);
             ++moves_;
+            sound_.playMove();
             statusMessage_ = "Movimiento sugerido por A* aplicado.";
         } else {
             statusMessage_ = "No se pudo generar sugerencia desde este estado.";
@@ -77,6 +80,7 @@ void ManualModeScreen::handleEvent(const sf::Event& event, const sf::RenderWindo
         if (cell.first != -1 && cell.second != -1) {
             if (board_.moveTile(cell.first, cell.second)) {
                 ++moves_;
+                sound_.playMove();
                 statusMessage_ = "Pieza desplazada.";
             } else {
                 statusMessage_ = "Movimiento invalido: la pieza no esta junto al espacio.";
@@ -88,6 +92,7 @@ void ManualModeScreen::handleEvent(const sf::Event& event, const sf::RenderWindo
         solved_ = true;
         score_ = computeCompletionScore();
         scoreSaved_ = scoreManager_.addOrAccumulateScore(alias_, score_);
+        sound_.playWin();
         statusMessage_ = scoreSaved_
             ? "Resuelto! Puntos guardados para " + alias_ + "."
             : "Resuelto! No se pudo guardar puntuacion.";
@@ -99,21 +104,9 @@ void ManualModeScreen::update(float, ScreenId&) {}
 void ManualModeScreen::render(sf::RenderWindow& window) {
     renderer_.draw(window, board_, font_, true);
 
-    auto drawButton = [&](const sf::FloatRect& bounds, const std::string& label, sf::Color fill) {
-        sf::RectangleShape btn(bounds.size);
-        btn.setPosition(bounds.position);
-        btn.setFillColor(fill);
-        window.draw(btn);
-
-        sf::Text txt(font_, label, 18);
-        txt.setFillColor(sf::Color::White);
-        txt.setPosition({bounds.position.x + 14.0f, bounds.position.y + 12.0f});
-        window.draw(txt);
-    };
-
-    drawButton(randomBtnBounds_, "Nuevo juego aleatorio", sf::Color(45, 110, 180));
-    drawButton(hintBtnBounds_, "Sugerir movimiento (A*)", sf::Color(40, 145, 105));
-    drawButton(backBtnBounds_, "Volver al menu", sf::Color(120, 55, 65));
+    drawButton(window, font_, randomBtnBounds_, "Nuevo juego aleatorio", sf::Color(45, 110, 180));
+    drawButton(window, font_, hintBtnBounds_, "Sugerir movimiento (A*)", sf::Color(40, 145, 105));
+    drawButton(window, font_, backBtnBounds_, "Volver al menu", sf::Color(120, 55, 65));
 
     sf::Text info(
         font_,

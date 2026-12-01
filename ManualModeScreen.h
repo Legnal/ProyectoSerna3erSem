@@ -1,4 +1,3 @@
-
 #ifndef MANUAL_MODE_SCREEN_H
 #define MANUAL_MODE_SCREEN_H
 
@@ -8,6 +7,7 @@
 #include "AStarSolver.h"
 #include "DifficultyConfig.h"
 #include "ScoreManager.h"
+#include "SoundManager.h"
 #include <string>
 
 class ManualModeScreen : public GameScreen{
@@ -20,6 +20,7 @@ private:
     BoardRenderer renderer_;
     AStarSolver solver_;
     ScoreManager& scoreManager_;
+    SoundManager& sound_;
 
     std::string alias_;
     int moves_;
@@ -40,7 +41,8 @@ public:
     ManualModeScreen(const sf::Font& font,
                      GameLevel level,
                      ScoreManager& scoreManager,
-                     const std::string& alias = "Jugador1");
+                     const std::string& alias,
+                     SoundManager& sound);
 
     //reinicia el tablero de forma aleatoria y resuelve la resolubilidad con la meta
     void startNewRandomGame();
