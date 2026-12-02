@@ -182,11 +182,15 @@ std::pair<bool, Board::Grid> AStarSolver::suggestNextMove(const Board::Grid& cur
         }
     }
 
-    if (hasCandidate) {
+    if (hasCandidate && bestHeuristic < rootH) {
         return {true, bestCandidate};
     }
 
-    // Respaldo: elige el vecino directo con menor distancia Manhattan.
+    const SolveResult fullSolution = solve(current, goal, 100000);
+    if (fullSolution.found && fullSolution.path.size() >= 2) {
+        return {true, fullSolution.path[1]};
+    }
+    
     const auto directNeighbors = currentBoard.getNeighbors();
     if (directNeighbors.empty()) {
         return {false, current};
